@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 50 Neighbors
 
-## Getting Started
+A web app where verified neighbors in **Sugar Land, TX** and **Richmond, TX** post small tasks (errands, tool loans, check-ins) and nearby neighbors offer to help. A requester can suggest an amount from $0 to $50. It's only a suggestion: neighbors settle it themselves, and the app never handles money.
 
-First, run the development server:
+Built with Next.js (App Router), Tailwind CSS, and Supabase (Postgres, sign-in by email link, row-level security).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What's in the first version
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Sign in by email link** (no passwords), then a short profile: name, city, neighborhood, and a private street address.
+- **Admin approval:** new members wait on a "pending" screen until an admin verifies their address.
+- **Task feed** filtered by city and kind of help.
+- **Ask for help:** type, description, time, suggested amount (Free to $50, enforced in the database), and optional item costs.
+- **Offers:** helpers offer, can suggest their own amount, and can withdraw. The requester picks one helper.
+- **After a match:** both neighbors see each other's address and phone, chat on the task, mark it done, and leave a thank-you note.
+- **Reports:** anyone can report a task or person. Admins can resolve reports, pause members, and remove tasks.
+- **Privacy:** addresses and phones live in a separate table that only the owner and admins can read. A matched neighbor gets them only through a database function that checks the match.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Set up (about 15 minutes)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In the Supabase dashboard, open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql`, and run it.
+3. In **Authentication → URL Configuration**, set the Site URL to your site's address (for local testing, `http://localhost:3000`) and add `<your site>/auth/callback` as a redirect URL.
+4. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API**.
+5. Install and run:
+   ```bash
+   npm install
+   npm run dev
+   ```
+6. Open the site, sign in with your email, and fill in your profile.
+7. Make yourself the admin. In the SQL Editor, run (using your email):
+   ```sql
+   update public.profiles set is_admin = true, status = 'verified'
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+   Then refresh the site. You'll see an **Admin** link for approving sign-ups and reviewing reports.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+The easiest host is [Vercel](https://vercel.com): import this repo, add the three environment variables from `.env.example` (with `NEXT_PUBLIC_SITE_URL` set to your live address), and deploy. Then update the Site URL and redirect URL in Supabase to match.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Not in this version
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rides, in-app payments, sponsor placements, and the family check-in plan are left out on purpose for the pilot. Supabase's built-in email sender is rate-limited, so connect your own email service (Supabase → Authentication → SMTP) before inviting many people.
