@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import { enterDemo } from "@/app/actions";
+import { isDemo } from "@/lib/demo/mode";
 import { getSession } from "@/lib/session";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -18,6 +20,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
       <body className="min-h-dvh font-sans">
+        {isDemo() ? (
+          <div className="bg-ink px-4 py-2 text-sm text-white">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
+              <span>
+                <b>Demo</b> with made-up neighbors. Changes reset every few hours.
+                {profile ? ` Viewing as ${profile.is_admin ? "the admin" : `${profile.first_name}, a neighbor`}.` : ""}
+              </span>
+              {profile ? (
+                <form action={enterDemo}>
+                  <input type="hidden" name="role" value={profile.is_admin ? "neighbor" : "admin"} />
+                  <button type="submit" className="rounded-md bg-white/15 px-3 py-1.5 font-medium hover:bg-white/25">
+                    {profile.is_admin ? "Switch to neighbor view" : "Switch to admin view"}
+                  </button>
+                </form>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
         <header className="border-b border-line bg-white">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-ink no-underline">

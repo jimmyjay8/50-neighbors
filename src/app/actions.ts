@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireVerified, getSession } from "@/lib/session";
 import { clampOffer, isCity, isTaskType } from "@/lib/constants";
+import { isDemo, setDemoRole } from "@/lib/demo/mode";
 
 function text(form: FormData, key: string, max: number) {
   return String(form.get(key) ?? "").trim().slice(0, max);
@@ -19,7 +20,17 @@ function fail(path: string, message: string): never {
 // Auth and onboarding
 // ---------------------------------------------------------------------------
 
+export async function enterDemo(form: FormData) {
+  if (!isDemo()) redirect("/login");
+  await setDemoRole(form.get("role") === "admin" ? "admin" : "neighbor");
+  redirect(form.get("role") === "admin" ? "/admin" : "/");
+}
+
 export async function sendMagicLink(form: FormData) {
+  if (isDemo()) {
+    await setDemoRole("neighbor");
+    redirect("/");
+  }
   const email = text(form, "email", 200);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail("/login", "Enter a valid email address.");
   const supabase = await createClient();
@@ -33,6 +44,10 @@ export async function sendMagicLink(form: FormData) {
 }
 
 export async function signOut() {
+  if (isDemo()) {
+    await setDemoRole("out");
+    redirect("/login");
+  }
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");

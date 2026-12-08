@@ -15,6 +15,12 @@ Built with Next.js (App Router), Tailwind CSS, and Supabase (Postgres, sign-in b
 - **Reports:** anyone can report a task or person. Admins can resolve reports, pause members, and remove tasks.
 - **Privacy:** addresses and phones live in a separate table that only the owner and admins can read. A matched neighbor gets them only through a database function that checks the match.
 
+## Demo mode (no setup)
+
+If the Supabase settings are missing, the app runs as a **demo** with made-up neighbors and tasks. Visitors land straight in the task feed as "Alex," can post tasks, make and accept offers, chat, and switch to the admin view from the banner. Demo data lives in server memory and resets every few hours or when the server restarts.
+
+To put the demo online, import this repo at [vercel.com/new](https://vercel.com/new) and deploy with no environment variables. Once Supabase is set up, add its variables (below) and the same site becomes the real app. To force the demo while Supabase is configured, set `NEXT_PUBLIC_DEMO_MODE=true`.
+
 ## Set up (about 15 minutes)
 
 1. Create a free project at [supabase.com](https://supabase.com).
