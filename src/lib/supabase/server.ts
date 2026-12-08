@@ -5,11 +5,11 @@ import { createDemoClient } from "@/lib/demo/client";
 import { demoRole, isDemo } from "@/lib/demo/mode";
 
 export async function createClient(): Promise<SupabaseClient> {
+  const cookieStore = await cookies();
   if (isDemo()) {
     // Sample data only; see src/lib/demo.
-    return createDemoClient(await demoRole()) as unknown as SupabaseClient;
+    return createDemoClient(await demoRole(), cookieStore) as unknown as SupabaseClient;
   }
-  const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,

@@ -17,7 +17,7 @@ Built with Next.js (App Router), Tailwind CSS, and Supabase (Postgres, sign-in b
 
 ## Demo mode (no setup)
 
-If the Supabase settings are missing, the app runs as a **demo** with made-up neighbors and tasks. Visitors land straight in the task feed as "Alex," can post tasks, make and accept offers, chat, and switch to the admin view from the banner. Demo data lives in server memory and resets every few hours or when the server restarts.
+If the Supabase settings are missing, the app runs as a **demo** with made-up neighbors and tasks. Visitors land straight in the task feed as "Alex," can post tasks, make and accept offers, chat, and switch to the admin view from the banner. Each visitor gets their own copy of the sample data: their changes are kept in a browser cookie (so it works across Vercel's servers) and clear after six hours.
 
 To put the demo online, import this repo at [vercel.com/new](https://vercel.com/new) and deploy with no environment variables. Once Supabase is set up, add its variables (below) and the same site becomes the real app. To force the demo while Supabase is configured, set `NEXT_PUBLIC_DEMO_MODE=true`.
 

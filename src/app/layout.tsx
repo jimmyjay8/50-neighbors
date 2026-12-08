@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="bg-ink px-4 py-2 text-sm text-white">
             <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
               <span>
-                <b>Demo</b> with made-up neighbors. Changes reset every few hours.
+                <b>Demo</b> with made-up neighbors. Your changes are seen only by you and clear after a few hours.
                 {profile ? ` Viewing as ${profile.is_admin ? "the admin" : `${profile.first_name}, a neighbor`}.` : ""}
               </span>
               {profile ? (
